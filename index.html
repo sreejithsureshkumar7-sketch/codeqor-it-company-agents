@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeQor IT Company — Main Agent + 20 Agents</title>
+<style>
+:root{
+  --bg:#f5f3ef; --surface:#ffffff; --surface2:#efece5; --ink:#0f2043; --muted:#4a5568;
+  --line:#ddd6c9; --navy:#0f2043; --accent:#0b7a84; --teal:#0f9aa7;
+  --ok:#0b6b74; --ok-bg:#d7f0f2; --work:#146c2e; --work-bg:#dcf2e3; --queue:#8a5a00; --queue-bg:#fdf0d3;
+  --fail:#b42318; --fail-bg:#fde8e5; --idle:#5b6472; --idle-bg:#eceae4;
+  --dept-product:#6c4ab0; --dept-design:#b83a6e; --dept-eng:#2563a8; --dept-quality:#1e7a46; --dept-business:#b85c0e;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:76px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:var(--surface);color:var(--navy);border-bottom:2px solid var(--line)}
+.header-in{max-width:1240px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border:2px solid var(--teal);border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.5px;color:var(--navy);background:#e6f4f5}
+.header-titles{flex:1;min-width:170px}
+.header-titles h1{font-size:19px;line-height:1.25}
+.header-titles p{font-size:13px;color:var(--muted)}
+.lang-toggle{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface2)}
+.lang-toggle button{min-height:44px;padding:0 14px;background:transparent;color:var(--muted);border:0;font-weight:600}
+.lang-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:16px}
+section{margin-bottom:20px;min-width:0}
+h2.sec{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+h2.sec .ic{color:var(--navy)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.org{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.org-node{flex:1 1 150px;border:1px solid var(--line);border-radius:var(--radius);padding:12px;background:var(--surface);display:flex;gap:10px;align-items:center;min-width:0}
+.org-node.owner{border-top:4px solid var(--accent)}
+.org-node.main{border-top:4px solid var(--navy)}
+.org-node .avatar{width:42px;height:42px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;color:var(--navy);font-weight:800;font-size:14px;flex:none}
+.org-node b{display:block;font-size:14px;overflow-wrap:anywhere}
+.org-node span{font-size:12.5px;color:var(--muted);display:block}
+.org-arrow{align-self:center;color:var(--muted);font-weight:700}
+.dept-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dept-chip{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--idle);border-radius:8px;padding:9px 12px;font-size:13px;min-width:0}
+.dept-chip b{display:block;font-size:13.5px}
+.dept-chip span{color:var(--muted);font-size:12.5px}
+.composer label{font-weight:700;display:block;margin-bottom:6px}
+.composer .hint{color:var(--muted);font-size:13px;margin-bottom:10px}
+textarea#task{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;resize:vertical;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);font-size:13.5px;text-align:left}
+.chip:hover{border-color:var(--navy)}
+.mode-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.mode{flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.mode input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+.mode b{display:block;font-size:14.5px}
+.mode span span{font-size:13px;color:var(--muted)}
+.mode.sel{border-color:var(--accent);background:#e6f4f5}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;padding:10px 20px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.stop{background:#fff;color:var(--fail);border-color:var(--fail)}
+.btn.ghost{background:#fff;color:var(--navy)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:13.5px}
+.status-line{font-size:13.5px;color:var(--muted);min-height:20px}
+.status-line.err{color:var(--fail);font-weight:600}
+.main-panel{border-left:5px solid var(--teal)}
+.main-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.main-head .avatar{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.main-head h3{font-size:16px}
+.main-head p{font-size:13px;color:var(--muted)}
+.plan-text{margin-top:12px;background:var(--surface2);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.plan-text.empty{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stat:last-child{grid-column:span 2}
+.stat{background:var(--surface2);border-radius:8px;padding:10px;text-align:center;min-width:0}
+.stat b{font-size:20px;display:block;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+.progress-wrap{margin-top:12px}
+.progress-bar{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;width:0%;background:var(--teal);transition:width .4s ease}
+.progress-label{font-size:13px;color:var(--muted);margin-top:5px}
+.dept-block{margin-bottom:18px}
+.dept-head{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap}
+.dept-dot{width:12px;height:12px;border-radius:3px;flex:none}
+.dept-head h3{font-size:15px}
+.dept-head span{font-size:12.5px;color:var(--muted)}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.agent{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;width:100%;color:var(--ink);min-height:44px}
+.agent:hover{border-color:var(--navy)}
+.agent-top{display:flex;gap:10px;align-items:flex-start}
+.agent-ic{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--surface2)}
+.agent h4{font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.agent .duty{font-size:12.5px;color:var(--muted)}
+.agent .num{font-size:11.5px;color:var(--muted);font-weight:700}
+.pill{display:inline-block;margin-top:9px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.idle,.pill.standby,.pill.stopped{background:var(--idle-bg);color:var(--idle)}
+.pill.queued{background:var(--queue-bg);color:var(--queue)}
+.pill.working{background:var(--work-bg);color:var(--work)}
+.pill.done{background:var(--ok-bg);color:var(--ok)}
+.pill.failed{background:var(--fail-bg);color:var(--fail)}
+.agent .assign{margin-top:8px;font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.agent .tap{margin-top:8px;font-size:12px;color:var(--navy);font-weight:600}
+.two-col{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;align-items:start}
+.feed{list-style:none;max-height:420px;overflow:auto}
+.feed li{padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;display:flex;gap:10px;overflow-wrap:anywhere}
+.feed li:last-child{border-bottom:0}
+.feed time{color:var(--muted);font-variant-numeric:tabular-nums;flex:none;font-size:12.5px;padding-top:1px}
+.empty-note{color:var(--muted);font-size:13.5px}
+.report-body{overflow-wrap:anywhere;font-size:14.5px}
+.report-body h3,.report-body h4{margin:14px 0 6px}
+.report-body p{margin:6px 0;white-space:pre-wrap}
+.report-body ul{margin:6px 0 6px 20px}
+.report-body pre{background:var(--surface2);border-radius:8px;padding:12px;overflow:auto;font-size:13px;margin:8px 0;white-space:pre-wrap}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hist-item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:9px;background:var(--surface);flex-wrap:wrap}
+.hist-item .grow{flex:1;min-width:160px}
+.hist-item b{display:block;font-size:14px;overflow-wrap:anywhere}
+.hist-item span{font-size:12.5px;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(15,25,38,.55);display:none;z-index:50}
+.overlay.open{display:block}
+.sheet{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:#fff;overflow:auto;padding:18px}
+.sheet h3{font-size:18px;margin:6px 0 2px}
+.sheet .sub{color:var(--muted);font-size:13.5px}
+.sheet h5{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.sheet .box{background:var(--surface2);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.sheet .box.empty{color:var(--muted)}
+
+/* ---- Style 8 Virtual Office Floor ---- */
+.top-nav{display:flex;gap:4px;flex-wrap:wrap}
+.top-nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:13.5px;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
+.top-nav a:hover{color:var(--navy);background:var(--surface2)}
+.greet{font-size:22px;line-height:1.25}
+.greet-sub{color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+.top-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.top-grid section{margin-bottom:0}
+.floor-wrap{background:var(--surface);border:2px solid var(--navy);border-radius:12px;padding:10px}
+.floor-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 10px;align-items:center}
+.floor-legend .lg{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.dot.working{background:#1a9e4b;animation:pulse 1.2s ease-in-out infinite}
+.dot.queued{background:#e8a00c}.dot.done{background:var(--teal)}.dot.failed{background:var(--fail)}
+.dot.standby,.dot.idle,.dot.stopped{background:#a8a29a}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.working{animation:none}}
+.floor{display:grid;gap:8px;grid-template-columns:repeat(12,1fr);
+  grid-template-areas:"owner owner owner main main main product product product product product product"
+                      "design design design eng eng eng eng eng eng quality quality quality"
+                      "business business business business business business reception reception reception reception reception reception"}
+.room{border:1.5px solid var(--line);border-radius:8px;background:#fdfcf9;overflow:hidden;min-width:0;transition:opacity .2s}
+.room.dim{opacity:.35}
+.room-owner{grid-area:owner}.room-main{grid-area:main}.room-product{grid-area:product}
+.room-design{grid-area:design}.room-eng{grid-area:eng}.room-quality{grid-area:quality}
+.room-business{grid-area:business}.room-reception{grid-area:reception}
+.room-head{color:#fff;font-weight:700;font-size:12.5px;padding:6px 10px;display:flex;justify-content:space-between;gap:4px 8px;align-items:center;min-height:32px;flex-wrap:wrap}
+.room-head .rc{font-weight:600;font-size:11.5px;text-align:right}
+.room-body{padding:8px}
+.cabin-body{display:flex;gap:10px;align-items:center;padding:10px}
+.cabin-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;border:2px solid var(--line)}
+.cabin-avatar.owner-av{background:#f3e8cf;color:var(--navy)}
+.cabin-avatar.main-av{background:#d7f0f2;color:#0b6b74}
+.cabin-body b{display:block;font-size:14.5px;line-height:1.3}
+.cabin-body span{font-size:12px;color:var(--muted);display:block}
+.desks{display:grid;gap:7px}
+.room-product .desks,.room-business .desks{grid-template-columns:repeat(3,1fr)}
+.room-business .desks{grid-template-columns:repeat(4,1fr)}
+.room-eng .desks{grid-template-columns:repeat(4,1fr)}
+.room-design .desks,.room-quality .desks{grid-template-columns:1fr}
+.desk{position:relative;text-align:center;background:#fff;border:1px solid var(--line);border-top:5px solid var(--idle-bg);
+  border-radius:7px;padding:8px 4px 7px;min-height:76px;width:100%;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.desk:hover{border-color:var(--navy)}
+.desk .d-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;position:relative}
+.desk .d-av .dot{position:absolute;right:-2px;bottom:-1px;border:2px solid #fff;width:12px;height:12px}
+.desk .d-role{font-size:11px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.desk .d-st{font-size:10.5px;font-weight:700;line-height:1.2}
+.desk.st-working{border-top-color:#1a9e4b}.desk.st-working .d-st{color:var(--work)}
+.desk.st-queued{border-top-color:#e8a00c}.desk.st-queued .d-st{color:var(--queue)}
+.desk.st-done{border-top-color:var(--teal)}.desk.st-done .d-st{color:var(--ok)}
+.desk.st-failed{border-top-color:var(--fail);background:#fff7f6}.desk.st-failed .d-st{color:var(--fail)}
+.desk.st-standby,.desk.st-idle,.desk.st-stopped{opacity:.72}.desk.st-standby .d-st,.desk.st-idle .d-st,.desk.st-stopped .d-st{color:var(--idle)}
+.reception-body{padding:10px;font-size:12.5px;color:var(--muted)}
+.dept-load{margin-top:6px}
+.dept-load .dl-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:5px}
+.dept-load .dl-name{width:92px;flex:none;font-weight:600;color:var(--ink)}
+.dept-load .dl-bar{flex:1;height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.dept-load .dl-fill{height:100%;width:0%}
+.dept-load .dl-num{width:64px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.floor-filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.floor-filters button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.floor-filters button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bottom-nav{display:none}
+@media (max-width:820px){
+  .top-nav{display:none}
+  .top-grid{grid-template-columns:1fr}
+  .floor{grid-template-columns:1fr 1fr;
+    grid-template-areas:"owner main" "product design" "eng eng" "quality business" "reception reception"}
+  .room-product .desks,.room-design .desks,.room-quality .desks,.room-business .desks{grid-template-columns:1fr}
+  .room-eng .desks{grid-template-columns:repeat(3,1fr)}
+  .cabin-body{flex-direction:column;text-align:center;gap:6px;padding:8px 4px}
+  .two-col{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat:last-child{grid-column:span 3}
+  .agent-grid{grid-template-columns:1fr}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:2px solid var(--line);z-index:40}
+  .bottom-nav a{flex:1;color:var(--muted);text-decoration:none;text-align:center;padding:8px 2px 10px;font-size:12px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600}
+  .org-arrow{transform:rotate(90deg);width:100%;text-align:center}
+  .org-node{flex-basis:100%}
+  main{padding:12px}
+  .panel{padding:13px}
+}
+@media (min-width:821px){body{padding-bottom:24px}}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 16px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true">CQ</div>
+    <div class="header-titles">
+      <h1 data-i18n="company">CodeQor IT Company</h1>
+      <p><span data-i18n="owner">Owner</span>: Sreejith &middot; <span data-i18n="tagline">Main Agent leads 20 specialist agents</span></p>
+    </div>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="#office" data-i18n="navFloor">Office Floor</a>
+      <a href="#givework" data-i18n="navGive">Give Work</a>
+      <a href="#live" data-i18n="navLive">Live Work</a>
+      <a href="#report" data-i18n="navReport">Report</a>
+      <a href="#history" data-i18n="navHistory">History</a>
+    </nav>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" id="langEn" aria-pressed="true">English</button>
+      <button type="button" id="langTa" aria-pressed="false">தமிழ்</button>
+    </div>
+  </div>
+</header>
+<main>
+  <h2 class="greet"><span data-i18n="greet">Welcome, Sreejith</span></h2>
+  <p class="greet-sub" data-i18n="greetSub">Your IT company floor is live. Give work to Main Agent — watch all 20 agents work at their desks.</p>
+  <div class="top-grid">
+
+  <section id="givework" aria-labelledby="giveH">
+    <h2 class="sec" id="giveH"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span data-i18n="giveWork">Give Work to Main Agent</span></h2>
+    <div class="panel composer">
+      <label for="task" data-i18n="taskLabel">Your task for the company</label>
+      <p class="hint" data-i18n="taskHint">Write the full work. Main Agent will plan it, give each agent its part, check every output, and give you one final report.</p>
+      <textarea id="task" data-i18n-ph="taskPh" placeholder="Example: Build a billing website for a small tea shop with GST bill, UPI payment and daily sales report"></textarea>
+      <div class="chips" id="sampleChips" aria-label="Sample tasks"></div>
+      <div class="mode-row" role="radiogroup" aria-label="Team mode">
+        <label class="mode sel" id="modeFullWrap"><input type="radio" name="mode" value="full" checked><span><b data-i18n="modeFull">Full Company — all 20 agents</b><span data-i18n="modeFullDesc">Every agent works on your task. Best for big projects.</span></span></label>
+        <label class="mode" id="modeSmartWrap"><input type="radio" name="mode" value="smart"><span><b data-i18n="modeSmart">Smart Team — Main Agent picks</b><span data-i18n="modeSmartDesc">Only the needed agents work. Others stay on Standby. Faster.</span></span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="startBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span data-i18n="start">Give work to Main Agent</span></button>
+        <button type="button" class="btn stop" id="stopBtn" disabled><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg><span data-i18n="stop">Stop work</span></button>
+        <span class="status-line" id="statusLine" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="live" aria-labelledby="liveH">
+    <h2 class="sec" id="liveH"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span data-i18n="liveWork">Live Work</span></h2>
+    <div class="panel main-panel">
+      <div class="main-head">
+        <div class="avatar" aria-hidden="true">M</div>
+        <div style="flex:1;min-width:150px"><h3 data-i18n="mainAgent">Main Agent</h3><p data-i18n="mainRole">Team Leader — plans, assigns, reviews, reports</p></div>
+        <span class="pill idle" id="mainPill">Waiting</span>
+      </div>
+      <div class="plan-text empty" id="planText"></div>
+      <div class="stats">
+        <div class="stat"><b id="stAgents">20</b><span data-i18n="stAgents">Agents</span></div>
+        <div class="stat"><b id="stWorking">0</b><span data-i18n="stWorking">Working now</span></div>
+        <div class="stat"><b id="stQueued">0</b><span data-i18n="stQueued">In queue</span></div>
+        <div class="stat"><b id="stDone">0</b><span data-i18n="stDone">Done</span></div>
+        <div class="stat"><b id="stFailed">0</b><span data-i18n="stFailed">Failed</span></div>
+        <div class="stat"><b id="stTotal">0</b><span data-i18n="stTotal">Agents on task</span></div>
+        <div class="stat"><b id="stPct">0%</b><span data-i18n="stPct">Progress</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" role="progressbar" id="progressBar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel"></div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <section id="office" aria-labelledby="officeH">
+    <h2 class="sec" id="officeH"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span data-i18n="office">Virtual Office Floor — tap any desk to see that agent's work</span></h2>
+    <div class="floor-wrap">
+      <div class="floor-legend" id="floorLegend"></div>
+      <div class="floor" id="floorMap"></div>
+      <div class="floor-filters" id="floorFilters" role="group" aria-label="Department filter"></div>
+    </div>
+  </section>
+
+  <section id="agents" aria-labelledby="agentsH">
+    <h2 class="sec" id="agentsH"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.6.2 4.4 1.7 5 4.3"/></svg><span data-i18n="agentsTitle">The 20 Agents — tap any agent to see its work</span></h2>
+    <div id="agentBoard"></div>
+  </section>
+
+  <div class="two-col">
+    <section id="feedSec" aria-labelledby="feedH">
+      <h2 class="sec" id="feedH"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="activity">Live Activity</span></h2>
+      <div class="panel"><ul class="feed" id="feedList"></ul></div>
+    </section>
+    <section id="report" aria-labelledby="reportH">
+      <h2 class="sec" id="reportH"><svg class="ic" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg><span data-i18n="finalReport">Main Agent Final Report</span></h2>
+      <div class="panel">
+        <div class="report-actions">
+          <button type="button" class="btn ghost small" id="copyBtn" disabled><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copy">Copy report</span></button>
+          <button type="button" class="btn ghost small" id="downloadBtn" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg><span data-i18n="download">Download .md</span></button>
+          <button type="button" class="btn ghost small" id="rebuildBtn" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span data-i18n="rebuild">Rebuild final report</span></button>
+        </div>
+        <div class="report-body" id="reportBody"></div>
+      </div>
+    </section>
+  </div>
+
+  <section id="history" aria-labelledby="histH">
+    <h2 class="sec" id="histH"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg><span data-i18n="history">Past Work History</span></h2>
+    <div id="historyList"></div>
+  </section>
+</main>
+<footer data-i18n="footer">Agents write plans, code, content and reports. They do not deploy, publish, email or create accounts — those steps need Sreejith's approval. History stays on this device.</footer>
+<nav class="bottom-nav" aria-label="Sections">
+  <a href="#office"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span data-i18n="navFloor">Office Floor</span></a>
+  <a href="#live"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span data-i18n="navLive">Live Work</span></a>
+  <a href="#report"><svg class="ic" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M9 13h6M9 17h6"/></svg><span data-i18n="navReport">Report</span></a>
+  <a href="#history"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg><span data-i18n="navHistory">History</span></a>
+</nav>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <button type="button" class="btn ghost small" id="sheetClose"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back">Back</span></button>
+    <h3 id="sheetTitle"></h3>
+    <p class="sub" id="sheetSub"></p>
+    <span class="pill idle" id="sheetPill"></span>
+    <h5 data-i18n="assignment">Assignment from Main Agent</h5>
+    <div class="box empty" id="sheetAssign"></div>
+    <h5 data-i18n="output">Agent output</h5>
+    <div class="box empty" id="sheetOutput"></div>
+    <div class="actions" style="margin-top:16px">
+      <button type="button" class="btn small" id="sheetRetry" style="display:none"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span data-i18n="retry">Retry this agent</span></button>
+      <button type="button" class="btn ghost small" id="sheetCopy" style="display:none"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copyOutput">Copy output</span></button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+var BRAIN_URL = "https://arivu-ai-brain.vercel.app/api/brain";
+var HISTORY_KEY = "codeqor-it-company-history";
+var LANG_KEY = "codeqor-it-company-lang";
+var MAX_CONCURRENT = 4;
+
+var DEPTS = [
+  { id:"product",  en:"Product Department",          ta:"Product பிரிவு",            color:"var(--dept-product)" },
+  { id:"design",   en:"Design Department",           ta:"Design பிரிவு",             color:"var(--dept-design)" },
+  { id:"eng",      en:"Engineering Department",      ta:"Engineering பிரிவு",        color:"var(--dept-eng)" },
+  { id:"quality",  en:"Quality & Security",          ta:"Quality & Security பிரிவு", color:"var(--dept-quality)" },
+  { id:"business", en:"Business Department",         ta:"Business பிரிவு",           color:"var(--dept-business)" }
+];
+function deptById(id){ for(var i=0;i<DEPTS.length;i++) if(DEPTS[i].id===id) return DEPTS[i]; return DEPTS[0]; }
+
+var ICONS = {
+  plan:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  arch:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v2h11v-2M12 12v2"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6"/><circle cx="12" cy="7.5" r=".6"/><circle cx="15.5" cy="10" r=".6"/><path d="M12 21c4 0 9-2.5 9-7"/>',
+  code:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',
+  server:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  db:'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  plug:'<path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  cloud:'<path d="M7 18h10a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.2 11 4 4 0 0 0 7 18z"/>',
+  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  shield:'<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
+  gauge:'<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 20h20"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  mega:'<path d="M3 11v3l4 1 2 6h2l-2-6 9 4V4L7 9H3z"/><path d="M18 8a4 4 0 0 1 0 6"/>',
+  brief:'<rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/>'
+};
+
+/* n = his numbering 1..20. duty = short UI line. job = prompt role brief. keys = smart-team fallback keywords. */
+var AGENTS = [
+  { n:1,  id:"pm",        role:"Product Manager",            dept:"product",  icon:"plan",    dutyEn:"Scope, features, priority, timeline",        dutyTa:"Scope, features, முன்னுரிமை, timeline",      job:"Define the product scope, must-have features, priority order and a simple delivery timeline. List what is in scope and out of scope.", keys:["app","website","project","build","product","software","system"] },
+  { n:2,  id:"ba",        role:"Business Analyst",           dept:"product",  icon:"users",   dutyEn:"User needs, rules, requirements",            dutyTa:"User தேவைகள், rules, requirements",          job:"Write clear requirements: who uses it, user stories, business rules, inputs/outputs and acceptance conditions.", keys:["business","shop","billing","customer","order","requirement","office","school","college"] },
+  { n:3,  id:"research",  role:"Research Agent",             dept:"product",  icon:"search",  dutyEn:"Market, competitors, best approach",         dutyTa:"Market, போட்டியாளர்கள், சிறந்த வழி",          job:"Research how similar products work, common features users expect, and recommend the best practical approach with reasons. Do not invent statistics.", keys:["market","idea","startup","new","compare","best","trend"] },
+  { n:4,  id:"architect", role:"System Architect",           dept:"eng",      icon:"arch",    dutyEn:"Full system design and tech choice",         dutyTa:"முழு system design, tech தேர்வு",              job:"Design the overall system: parts/modules, how they connect, technology choices with reasons, and data flow.", keys:["app","website","system","software","platform","build","project"] },
+  { n:5,  id:"uiux",      role:"UI/UX Designer",             dept:"design",   icon:"pen",     dutyEn:"Screens, layout, colours, user flow",        dutyTa:"Screens, layout, நிறங்கள், user flow",        job:"Design the screens: list every screen, layout of each, colour system (60-30-10), typography, mobile-first rules and user flow. No gradients or glow.", keys:["design","ui","ux","website","app","screen","look","page"] },
+  { n:6,  id:"brand",     role:"Brand Designer",             dept:"design",   icon:"palette", dutyEn:"Name, logo direction, brand identity",       dutyTa:"பெயர், logo திசை, brand அடையாளம்",            job:"Give brand direction: name options if needed, logo concept description, brand colours, tone and identity rules.", keys:["brand","logo","name","shop","company","business","identity"] },
+  { n:7,  id:"content",   role:"Content Writer",             dept:"design",   icon:"doc",     dutyEn:"Website/app text, headings, messages",       dutyTa:"Website/app வாசகங்கள், தலைப்புகள்",            job:"Write the real content: headings, button text, empty/error messages and key page copy, ready to paste into the product.", keys:["content","website","page","write","text","post","blog"] },
+  { n:8,  id:"frontend",  role:"Frontend Developer",         dept:"eng",      icon:"code",    dutyEn:"HTML/CSS/JS screens and interactions",       dutyTa:"HTML/CSS/JS screens, interactions",          job:"Give the frontend build plan and key code structure: pages/components, responsive rules, and the most important code snippets. Mark code clearly.", keys:["website","app","frontend","page","html","ui","build"] },
+  { n:9,  id:"backend",   role:"Backend Developer",          dept:"eng",      icon:"server",  dutyEn:"Server logic, auth, business rules",         dutyTa:"Server logic, login, business rules",         job:"Design the backend: server modules, login/auth approach, validation and business-rule logic, error handling.", keys:["login","server","backend","app","system","data","user"] },
+  { n:10, id:"database",  role:"Database Engineer",          dept:"eng",      icon:"db",      dutyEn:"Tables, fields, relationships",              dutyTa:"Tables, fields, உறவுகள்",                     job:"Design the database: tables/collections, fields with types, keys, relationships and sample records.", keys:["data","database","record","attendance","billing","stock","report","save"] },
+  { n:11, id:"api",       role:"API Engineer",               dept:"eng",      icon:"plug",    dutyEn:"API endpoints, requests, responses",         dutyTa:"API endpoints, request/response",             job:"List the API endpoints: method, path, request fields, response shape and error cases.", keys:["api","app","system","connect","integration","data"] },
+  { n:12, id:"mobile",    role:"Mobile Developer",           dept:"eng",      icon:"phone",   dutyEn:"Phone app screens and device features",      dutyTa:"Phone app screens, device features",          job:"Plan the mobile experience: phone screens, touch targets, offline behaviour and device features needed. If a website is enough, say so with reasons.", keys:["mobile","phone","app","android","apk"] },
+  { n:13, id:"devops",    role:"DevOps Engineer",            dept:"eng",      icon:"cloud",   dutyEn:"Hosting, deploy steps, backup",              dutyTa:"Hosting, deploy படிகள், backup",               job:"Give hosting and deployment steps, environment setup, backup plan and a go-live checklist. Note clearly which steps need the owner's approval.", keys:["host","deploy","live","website","server","publish"] },
+  { n:14, id:"qa",        role:"QA Tester",                  dept:"quality",  icon:"check",   dutyEn:"Test cases, edge cases, bug checks",         dutyTa:"Test cases, edge cases, bug சோதனை",            job:"Write test cases: happy path, edge cases, mobile checks, and a pre-launch checklist with pass conditions.", keys:["test","app","website","build","quality","check"] },
+  { n:15, id:"security",  role:"Security Engineer",          dept:"quality",  icon:"shield",  dutyEn:"Login safety, data protection, risks",       dutyTa:"Login பாதுகாப்பு, data பாதுகாப்பு",             job:"List security risks and protections: passwords, permissions, input validation, secrets handling and privacy rules.", keys:["login","password","payment","data","user","security","otp"] },
+  { n:16, id:"perf",      role:"Performance Engineer",       dept:"quality",  icon:"gauge",   dutyEn:"Speed, loading, optimisation",               dutyTa:"வேகம், loading, optimisation",                 job:"Give performance plan: page weight budget, image/data optimisation, caching and how to measure speed.", keys:["speed","fast","performance","website","app","load"] },
+  { n:17, id:"data",      role:"Data Analyst",               dept:"business", icon:"chart",   dutyEn:"Reports, charts, numbers that matter",       dutyTa:"Reports, charts, முக்கிய எண்கள்",              job:"Define the reports and numbers: which metrics, charts and summaries the owner should see, and how each is calculated.", keys:["report","sales","data","chart","dashboard","analytics","billing"] },
+  { n:18, id:"marketing", role:"Marketing Agent",            dept:"business", icon:"mega",    dutyEn:"Launch plan, social posts, reach",           dutyTa:"Launch plan, social posts, reach",            job:"Give a practical launch/marketing plan: audience, channels, first 7 days of posts with ready captions. Nothing is posted without owner approval.", keys:["marketing","instagram","launch","customer","promote","social","business"] },
+  { n:19, id:"proposal",  role:"Proposal / Client Agent",    dept:"business", icon:"brief",   dutyEn:"Quotation, proposal, client message",        dutyTa:"Quotation, proposal, client message",          job:"Draft a client-ready proposal outline: deliverables, timeline, price structure placeholders and a polite client message. Do not invent a final price.", keys:["client","proposal","price","quotation","freelance","business","project"] },
+  { n:20, id:"docs",      role:"Documentation & Support Agent", dept:"business", icon:"doc", dutyEn:"User guide, help text, support answers",     dutyTa:"User guide, help, support பதில்கள்",           job:"Write the user guide outline, common questions with answers, and support/help text for end users.", keys:["guide","help","support","manual","user","document"] }
+];
+function agentById(id){ for(var i=0;i<AGENTS.length;i++) if(AGENTS[i].id===id) return AGENTS[i]; return null; }
+
+var I18N = {
+  en:{ company:"CodeQor IT Company", owner:"Owner", tagline:"Main Agent leads 20 specialist agents",
+    office:"Virtual Office Floor — tap any desk to see that agent's work", greet:"Welcome, Sreejith", greetSub:"Your IT company floor is live. Give work to Main Agent — watch all 20 agents work at their desks.", ownerCabin:"Owner Cabin", mainCabin:"Main Agent Cabin", reception:"Reception / Meeting", receptionNote:"Department load — finished agents out of agents on task.", allDepts:"All Departments", mainWorking:"Assigning & coordinating", deskFailed:"Failed", stAgents:"Agents", stPct:"Progress", navFloor:"Office Floor", navGive:"Give Work", ownerRole:"Owner / Leader — gives work to Main Agent only",
+    mainAgent:"Main Agent", mainRole:"Team Leader — plans, assigns, reviews, reports",
+    twentyAgents:"20 Specialist Agents", twentyRole:"5 departments, each agent does its own job",
+    giveWork:"Give Work to Main Agent", taskLabel:"Your task for the company",
+    taskHint:"Write the full work. Main Agent will plan it, give each agent its part, check every output, and give you one final report.",
+    taskPh:"Example: Build a billing website for a small tea shop with GST bill, UPI payment and daily sales report",
+    modeFull:"Full Company — all 20 agents", modeFullDesc:"Every agent works on your task. Best for big projects.",
+    modeSmart:"Smart Team — Main Agent picks", modeSmartDesc:"Only the needed agents work. Others stay on Standby. Faster.",
+    start:"Start Company Work", stop:"Stop work", liveWork:"Live Work",
+    stWorking:"Working now", stQueued:"In queue", stDone:"Done", stFailed:"Failed", stTotal:"Agents on task",
+    agentsTitle:"The 20 Agents — tap any agent to see its work", activity:"Live Activity",
+    finalReport:"Main Agent Final Report", copy:"Copy report", download:"Download .md", rebuild:"Rebuild final report",
+    history:"Past Work History", footer:"Agents write plans, code, content and reports. They do not deploy, publish, email or create accounts — those steps need Sreejith's approval. History stays on this device.",
+    navOffice:"Office", navLive:"Live Work", navReport:"Report", navHistory:"History",
+    back:"Back", assignment:"Assignment from Main Agent", output:"Agent output", retry:"Retry this agent", copyOutput:"Copy output",
+    waiting:"Waiting", planning:"Planning", reviewing:"Reviewing outputs", mainDone:"Report ready", mainStopped:"Stopped",
+    planEmpty:"Main Agent is waiting. Give a task above — the plan and each agent's assignment will appear here.",
+    feedEmpty:"No activity yet. When work starts, every agent's start and finish will appear here with time.",
+    reportEmpty:"No report yet. When the agents finish, Main Agent will check all outputs and give one final report here.",
+    histEmpty:"No past work yet. Finished reports will be saved here on this device.",
+    view:"View", del:"Delete", agentsWord:"agents",
+    statusIdle:"Waiting", statusQueued:"In queue", statusWorking:"Working", statusDone:"Done", statusFailed:"Failed — tap to retry", statusStandby:"Standby", statusStopped:"Stopped",
+    tapView:"Tap to see assignment & output", noAssign:"No assignment yet. Main Agent gives the assignment when work starts.",
+    noOutput:"No output yet.", failedNote:"This agent could not finish. Tap Retry to run it again.",
+    needTask:"Please write the task first, then give it to Main Agent.",
+    working:"Company is working. Watch the agents below.",
+    stoppedMsg:"Work stopped. Finished agent outputs are kept; you can retry or start again.",
+    doneMsg:"Work complete. Main Agent final report is ready below.",
+    copied:"Copied.", copyFail:"Copy did not work on this browser. Select the text and copy manually.",
+    downloaded:"Report downloaded as .md file.",
+    samples:["Tea shop billing website with GST bill, UPI payment and daily sales report",
+             "Student attendance app with register number login and day-order timetable",
+             "Portfolio website for a web developer with projects, skills and contact form",
+             "Instagram launch plan for a new small business"],
+    feedTask:"Sreejith gave the task to Main Agent.",
+    feedPlanning:"Main Agent is planning and assigning work.",
+    feedPlanReady:"Main Agent plan ready. Work assigned to {n} agents.",
+    feedPlanFallback:"Main Agent used the standard company plan. Work assigned to {n} agents.",
+    feedStarted:"{role} started work.", feedDone:"{role} finished.", feedFailed:"{role} could not finish.",
+    feedStandby:"{n} agents are on Standby for this task.",
+    feedSynthesis:"All agents finished. Main Agent is reviewing every output.",
+    feedReport:"Main Agent final report is ready for Sreejith.",
+    feedReportLocal:"Main Agent assembled the final report from the agent outputs.",
+    feedStopped:"Sreejith stopped the work.",
+    feedRetry:"{role} is retrying.",
+    progressOf:"{done} of {total} agents finished ({pct}%)",
+    progressNone:"No work running yet."
+  },
+  ta:{ company:"CodeQor IT Company", owner:"Owner", tagline:"Main Agent, 20 specialist agents-ஐ வழிநடத்தும்",
+    office:"Virtual Office Floor — எந்த desk-ஐயும் தட்டி அந்த agent வேலையைப் பாருங்கள்", greet:"வணக்கம், Sreejith", greetSub:"உங்கள் IT company floor நேரடியில் உள்ளது. Main Agent-க்கு வேலை கொடுங்கள் — 20 agents-ம் அவர்கள் desk-இல் வேலை செய்வதைப் பாருங்கள்.", ownerCabin:"Owner Cabin", mainCabin:"Main Agent Cabin", reception:"Reception / Meeting", receptionNote:"பிரிவு நிலை — வேலையில் உள்ள agents-இல் முடித்தவர்கள்.", allDepts:"எல்லா பிரிவுகளும்", mainWorking:"வேலை பிரித்து ஒருங்கிணைக்கிறது", deskFailed:"தோல்வி", stAgents:"Agents", stPct:"முன்னேற்றம்", navFloor:"Office Floor", navGive:"வேலை கொடு", ownerRole:"Owner / Leader — Main Agent-க்கு மட்டும் வேலை கொடுப்பார்",
+    mainAgent:"Main Agent", mainRole:"Team Leader — plan, assign, review, report",
+    twentyAgents:"20 Specialist Agents", twentyRole:"5 பிரிவுகள், ஒவ்வொரு agent-ம் அதன் வேலையைச் செய்யும்",
+    giveWork:"Main Agent-க்கு வேலை கொடுங்கள்", taskLabel:"Company-க்கான உங்கள் வேலை",
+    taskHint:"முழு வேலையையும் எழுதுங்கள். Main Agent plan செய்து, ஒவ்வொரு agent-க்கும் அதன் பகுதியைக் கொடுத்து, எல்லா output-ஐயும் சோதித்து, ஒரே final report தரும்.",
+    taskPh:"எடுத்துக்காட்டு: சிறிய tea shop-க்கு GST bill, UPI payment, daily sales report உள்ள billing website உருவாக்கு",
+    modeFull:"Full Company — 20 agents அனைவரும்", modeFullDesc:"எல்லா agent-ம் வேலை செய்வார்கள். பெரிய project-க்கு சிறந்தது.",
+    modeSmart:"Smart Team — Main Agent தேர்வு செய்யும்", modeSmartDesc:"தேவையான agents மட்டும் வேலை செய்வார்கள். மற்றவர்கள் Standby. வேகமாக முடியும்.",
+    start:"Company வேலையைத் தொடங்கு", stop:"வேலையை நிறுத்து", liveWork:"நேரடி வேலை",
+    stWorking:"இப்போது வேலை", stQueued:"Queue-வில்", stDone:"முடிந்தது", stFailed:"தோல்வி", stTotal:"வேலையில் agents",
+    agentsTitle:"20 Agents — எந்த agent-ஐயும் தட்டி அதன் வேலையைப் பாருங்கள்", activity:"நேரடி செயல்பாடு",
+    finalReport:"Main Agent Final Report", copy:"Report copy செய்", download:".md download செய்", rebuild:"Final report மீண்டும் உருவாக்கு",
+    history:"பழைய வேலைகள்", footer:"Agents plan, code, content, report எழுதுவார்கள். Deploy, publish, email, account உருவாக்குவது இல்லை — அவற்றுக்கு Sreejith approval வேண்டும். History இந்த device-இல் மட்டும் இருக்கும்.",
+    navOffice:"Office", navLive:"நேரடி வேலை", navReport:"Report", navHistory:"History",
+    back:"பின்செல்", assignment:"Main Agent கொடுத்த வேலை", output:"Agent output", retry:"இந்த agent-ஐ மீண்டும் இயக்கு", copyOutput:"Output copy செய்",
+    waiting:"காத்திருக்கிறது", planning:"Plan செய்கிறது", reviewing:"Output-களை சோதிக்கிறது", mainDone:"Report தயார்", mainStopped:"நிறுத்தப்பட்டது",
+    planEmpty:"Main Agent காத்திருக்கிறது. மேலே வேலை கொடுங்கள் — plan-ம் ஒவ்வொரு agent வேலையும் இங்கே வரும்.",
+    feedEmpty:"இன்னும் செயல்பாடு இல்லை. வேலை தொடங்கியதும் ஒவ்வொரு agent தொடக்கமும் முடிவும் நேரத்துடன் இங்கே வரும்.",
+    reportEmpty:"இன்னும் report இல்லை. Agents முடித்ததும் Main Agent எல்லா output-ஐயும் சோதித்து ஒரே final report இங்கே தரும்.",
+    histEmpty:"பழைய வேலை இல்லை. முடிந்த reports இந்த device-இல் இங்கே சேமிக்கப்படும்.",
+    view:"பார்", del:"அழி", agentsWord:"agents",
+    statusIdle:"காத்திருப்பு", statusQueued:"Queue-வில்", statusWorking:"வேலை செய்கிறது", statusDone:"முடிந்தது", statusFailed:"தோல்வி — retry தட்டுங்கள்", statusStandby:"Standby", statusStopped:"நிறுத்தப்பட்டது",
+    tapView:"Assignment & output பார்க்க தட்டுங்கள்", noAssign:"இன்னும் assignment இல்லை. வேலை தொடங்கும்போது Main Agent கொடுக்கும்.",
+    noOutput:"இன்னும் output இல்லை.", failedNote:"இந்த agent முடிக்க முடியவில்லை. Retry தட்டி மீண்டும் இயக்குங்கள்.",
+    needTask:"முதலில் வேலையை எழுதி, பின் Main Agent-க்கு கொடுங்கள்.",
+    working:"Company வேலை செய்கிறது. கீழே agents-ஐப் பாருங்கள்.",
+    stoppedMsg:"வேலை நிறுத்தப்பட்டது. முடிந்த output-கள் உள்ளன; retry செய்யலாம் அல்லது மீண்டும் தொடங்கலாம்.",
+    doneMsg:"வேலை முடிந்தது. Main Agent final report கீழே தயார்.",
+    copied:"Copy ஆனது.", copyFail:"இந்த browser-இல் copy வேலை செய்யவில்லை. Text-ஐ select செய்து copy செய்யுங்கள்.",
+    downloaded:"Report .md file-ஆக download ஆனது.",
+    samples:["GST bill, UPI payment, daily sales report உள்ள tea shop billing website",
+             "Register number login, day-order timetable உள்ள student attendance app",
+             "Projects, skills, contact form உள்ள web developer portfolio website",
+             "புதிய சிறு business-க்கு Instagram launch plan"],
+    feedTask:"Sreejith Main Agent-க்கு வேலை கொடுத்தார்.",
+    feedPlanning:"Main Agent plan செய்து வேலைகளைப் பிரிக்கிறது.",
+    feedPlanReady:"Main Agent plan தயார். {n} agents-க்கு வேலை கொடுக்கப்பட்டது.",
+    feedPlanFallback:"Main Agent வழக்கமான company plan-ஐப் பயன்படுத்தியது. {n} agents-க்கு வேலை கொடுக்கப்பட்டது.",
+    feedStarted:"{role} வேலையைத் தொடங்கியது.", feedDone:"{role} முடித்தது.", feedFailed:"{role} முடிக்க முடியவில்லை.",
+    feedStandby:"{n} agents இந்த வேலைக்கு Standby-இல் உள்ளனர்.",
+    feedSynthesis:"எல்லா agents-ம் முடித்தனர். Main Agent ஒவ்வொரு output-ஐயும் சோதிக்கிறது.",
+    feedReport:"Main Agent final report Sreejith-க்கு தயார்.",
+    feedReportLocal:"Main Agent, agent output-களிலிருந்து final report-ஐத் தொகுத்தது.",
+    feedStopped:"Sreejith வேலையை நிறுத்தினார்.",
+    feedRetry:"{role} மீண்டும் முயற்சிக்கிறது.",
+    progressOf:"{total} agents-இல் {done} முடிந்தனர் ({pct}%)",
+    progressNone:"இன்னும் வேலை தொடங்கவில்லை."
+  }
+};
+
+var state = {
+  lang: (function(){ try{ return localStorage.getItem(LANG_KEY)==="ta" ? "ta" : "en"; }catch(e){ return "en"; } })(),
+  running:false, stopped:false, mode:"full", task:"",
+  mainStatus:"waiting", plan:"", report:"", feed:[],
+  agents:{}, selected:[], controllers:{}, mainController:null,
+  runStartedAt:0, openAgentId:null, historyId:null, floorFilter:"all"
+};
+AGENTS.forEach(function(a){ state.agents[a.id]={ status:"idle", assignment:"", output:"", startedAt:0, finishedAt:0 }; });
+
+function t(key){ return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key; }
+function fill(str, map){ return String(str).replace(/\{(\w+)\}/g, function(m,k){ return map[k]!=null?map[k]:m; }); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function $(id){ return document.getElementById(id); }
+function nowTime(){ var d=new Date(); function p(x){return (x<10?"0":"")+x;} return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()); }
+function statusLabel(s){ return t("status"+s.charAt(0).toUpperCase()+s.slice(1)); }
+var DESK = { pm:["PM","Product Mgr"], ba:["BA","Business Analyst"], research:["RA","Research"],
+  architect:["SA","Architect"], uiux:["UX","UI/UX Designer"], brand:["BD","Brand Designer"],
+  content:["CW","Content Writer"], frontend:["FE","Frontend Dev"], backend:["BE","Backend Dev"],
+  database:["DB","Database Eng"], api:["API","API Engineer"], mobile:["MD","Mobile Dev"],
+  devops:["DO","DevOps"], qa:["QA","QA Tester"], security:["SE","Security"],
+  perf:["PE","Performance"], data:["DA","Data Analyst"], marketing:["MK","Marketing"],
+  proposal:["PC","Proposal / Client"], docs:["DS","Docs & Support"] };
+function deskLabel(s){ return s==="failed" ? t("deskFailed") : statusLabel(s); }
+function mainStatusLabel(){
+  var map={waiting:t("waiting"),planning:t("planning"),working:t("mainWorking"),
+           reviewing:t("reviewing"),done:t("mainDone"),stopped:t("mainStopped")};
+  return map[state.mainStatus] || t("waiting");
+}
+function mainPillClass(){
+  return {waiting:"idle",planning:"working",working:"working",reviewing:"working",done:"done",stopped:"stopped"}[state.mainStatus] || "idle";
+}
+
+/* ---------- Brain call (same route as Coding Agent; no key in code) ---------- */
+function brainCall(prompt, controller){
+  return fetch(BRAIN_URL, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ prompt: prompt }),
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    if(!res.ok) throw new Error("busy");
+    return res.json();
+  }).then(function(d){
+    var text = (d && typeof d.text==="string") ? d.text.trim() : "";
+    if(!text) throw new Error("empty");
+    return text;
+  });
+}
+
+/* ---------- Planning: parse + deterministic fallback ---------- */
+function parsePlan(text, mode){
+  if(!text) return null;
+  var start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if(start<0 || end<=start) return null;
+  var obj;
+  try{ obj = JSON.parse(text.slice(start, end+1)); }catch(e){ return null; }
+  if(!obj || !Array.isArray(obj.agents)) return null;
+  var seen={}, list=[];
+  obj.agents.forEach(function(item){
+    if(!item) return;
+    var a = agentById(String(item.id||"").trim());
+    if(!a || seen[a.id]) return;
+    seen[a.id]=true;
+    list.push({ id:a.id, assignment:String(item.assignment||"").trim() || defaultAssignment(a) });
+  });
+  if(mode==="full"){
+    AGENTS.forEach(function(a){ if(!seen[a.id]) list.push({ id:a.id, assignment:defaultAssignment(a) }); });
+  }
+  if(list.length===0) return null;
+  if(mode==="smart" && list.length<3) return null;
+  return { plan:String(obj.plan||"").trim(), assignments:list };
+}
+function defaultAssignment(a){ return a.job; }
+function smartFallbackIds(task){
+  var low = " "+String(task||"").toLowerCase()+" ";
+  var scored = AGENTS.map(function(a){
+    var s=0;
+    a.keys.forEach(function(k){ if(low.indexOf(k)>=0) s++; });
+    return { id:a.id, s:s, n:a.n };
+  }).sort(function(x,y){ return y.s-x.s || x.n-y.n; });
+  var picked = ["pm","qa"];
+  scored.forEach(function(x){ if(picked.length<7 && x.s>0 && picked.indexOf(x.id)<0) picked.push(x.id); });
+  ["architect","uiux","frontend","ba"].forEach(function(id){ if(picked.length<5 && picked.indexOf(id)<0) picked.push(id); });
+  return AGENTS.filter(function(a){ return picked.indexOf(a.id)>=0; }).map(function(a){ return a.id; });
+}
+function fallbackPlan(task, mode){
+  var ids = mode==="full" ? AGENTS.map(function(a){return a.id;}) : smartFallbackIds(task);
+  return {
+    plan: mode==="full"
+      ? "Full Company plan: all 20 agents work on this task in their own department. Main Agent reviews every output and gives Sreejith one final report."
+      : "Smart Team plan: Main Agent selected the agents this task needs. The rest stay on Standby. Main Agent reviews every output and gives Sreejith one final report.",
+    assignments: ids.map(function(id){ return { id:id, assignment:defaultAssignment(agentById(id)) }; })
+  };
+}
+function planPrompt(task, mode){
+  var roster = AGENTS.map(function(a){ return a.id+" = "+a.role+" ("+deptById(a.dept).en+")"; }).join("\n");
+  var pickRule = mode==="full"
+    ? "Assign work to ALL 20 agents. Every agent id must appear exactly once."
+    : "Pick only the 4 to 8 agents this task truly needs. Do not include agents whose work is not needed.";
+  return "You are the Main Agent (team leader) of CodeQor IT Company. The owner Sreejith gave you this task:\n\"\"\""+task+"\"\"\"\n\n"+
+    "Your 20 specialist agents:\n"+roster+"\n\n"+pickRule+"\n"+
+    "Reply with ONLY valid JSON, no markdown, in exactly this shape:\n"+
+    "{\"plan\":\"short plan in 3-5 lines: goal, approach, order of work\",\"agents\":[{\"id\":\"pm\",\"assignment\":\"one or two lines: exactly what this agent must produce for THIS task\"}]}\n"+
+    "Assignments must be specific to the task, not generic. Agents only write plans, code, content and reports; never assign deploying, publishing, emailing or creating accounts.";
+}
+function agentPrompt(task, agent, assignment){
+  return "You are the "+agent.role+" at CodeQor IT Company, working under the Main Agent for the owner Sreejith.\n"+
+    "Company task from Sreejith:\n\"\"\""+task+"\"\"\"\n"+
+    "Your assignment from Main Agent: "+assignment+"\n"+
+    "Your job: "+agent.job+"\n\n"+
+    "Produce your part of the work now. Rules:\n"+
+    "- Be specific to this task. Give real, usable output (lists, structure, copy, or code where your role needs it), not general advice.\n"+
+    "- Keep it focused: about 200-350 words, clear headings and bullet points.\n"+
+    "- Stay inside your role; other agents cover their parts.\n"+
+    "- Never claim you deployed, published, emailed, created files or accounts. You only produce text/code for review.\n"+
+    "- Answer in the same language style as the task (if the task is Tanglish, simple Tanglish/English mix is fine; if English, English).";
+}
+function synthesisPrompt(task, mode, results){
+  var parts = results.map(function(r){
+    return "### "+r.agent.role+" ("+deptById(r.agent.dept).en+")\nAssignment: "+r.assignment+"\nOutput:\n"+String(r.output).slice(0,1400);
+  }).join("\n\n");
+  return "You are the Main Agent (team leader) of CodeQor IT Company. Owner Sreejith gave this task:\n\"\"\""+task+"\"\"\"\n"+
+    "Your agents finished their parts below. Review them like a team leader: remove repetition, resolve conflicts, and give Sreejith ONE completed final deliverable/report.\n\n"+
+    parts+"\n\nWrite the final report in markdown. Start with the first heading exactly as shown, no memorandum header, no date line. Use exactly these sections:\n"+
+    "# Final Report for Sreejith\n## Summary (what was made/decided, 3-5 lines)\n## Plan (scope, approach, order)\n"+
+    "## Deliverables by Department (the combined, cleaned work product — keep the useful specifics and any key code/copy)\n"+
+    "## Risks & Open Questions\n## Next Steps — Sreejith Approval Needed (list anything that needs his approval or action, e.g. deploy/publish/spend; never claim anything was deployed, published, emailed or created)\n"+
+    "Answer in the same language style as the task (Tanglish task = simple Tanglish/English mix; English task = English). Be complete but do not pad.";
+}
+function localReport(task, results, failedRoles){
+  var lines = ["# Final Report for Sreejith","","## Summary",
+    "Main Agent assembled this report directly from the completed agent outputs for: "+task,"",
+    "## Deliverables by Department"];
+  DEPTS.forEach(function(d){
+    var inDept = results.filter(function(r){ return r.agent.dept===d.id; });
+    if(!inDept.length) return;
+    lines.push("","### "+d.en);
+    inDept.forEach(function(r){ lines.push("","#### "+r.agent.role,"",r.output); });
+  });
+  if(failedRoles && failedRoles.length){
+    lines.push("","## Risks & Open Questions","These agents could not finish and can be retried from the office board: "+failedRoles.join(", ")+".");
+  }
+  lines.push("","## Next Steps — Sreejith Approval Needed",
+    "- Review this report and tell Main Agent any changes.",
+    "- Deploying, publishing, spending or creating accounts happens only after your approval. Nothing was deployed or published by the agents.");
+  return lines.join("\n");
+}
+
+/* ---------- Rendering ---------- */
+function renderStatic(){
+  document.documentElement.lang = state.lang==="ta" ? "ta" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+  $("langEn").setAttribute("aria-pressed", state.lang==="en" ? "true" : "false");
+  $("langTa").setAttribute("aria-pressed", state.lang==="ta" ? "true" : "false");
+  renderSamples(); renderBoard(); renderFloor(); renderMain(); renderFeed(); renderReport(); renderHistory();
+  if(state.openAgentId) fillSheet(state.openAgentId);
+}
+function renderFloor(){
+  var legend = [["working",t("statusWorking")],["queued",t("statusQueued")],["done",t("statusDone")],
+                ["failed",t("deskFailed")],["standby",t("statusStandby")]];
+  $("floorLegend").innerHTML = legend.map(function(x){
+    return '<span class="lg"><span class="dot '+x[0]+'"></span>'+esc(x[1])+"</span>";
+  }).join("");
+  function roomDim(id){ return (state.floorFilter!=="all" && state.floorFilter!==id) ? " dim" : ""; }
+  function deptCounts(d){
+    var members = AGENTS.filter(function(a){ return a.dept===d.id; });
+    var onTask = members.filter(function(a){ return state.selected.indexOf(a.id)>=0; });
+    var done = onTask.filter(function(a){ return state.agents[a.id].status==="done"; });
+    return { members:members, onTask:onTask.length, done:done.length };
+  }
+  var html = "";
+  html += '<div class="room room-owner'+roomDim("owner")+'"><div class="room-head" style="background:var(--navy)"><span>'+esc(t("ownerCabin"))+'</span></div>'+
+    '<div class="cabin-body"><div class="cabin-avatar owner-av" aria-hidden="true">S</div><div><b>Sreejith</b><span>'+esc(t("ownerRole"))+"</span></div></div></div>";
+  html += '<div class="room room-main'+roomDim("main")+'"><div class="room-head" style="background:var(--accent)"><span>'+esc(t("mainCabin"))+'</span></div>'+
+    '<div class="cabin-body"><div class="cabin-avatar main-av" aria-hidden="true">MA</div><div><b>'+esc(t("mainAgent"))+'</b><span>'+esc(t("mainRole"))+'</span>'+
+    '<span class="pill '+mainPillClass()+'" id="mainCabinPill">'+esc(mainStatusLabel())+"</span></div></div></div>";
+  DEPTS.forEach(function(d){
+    var c = deptCounts(d);
+    var desks = c.members.map(function(a){
+      var st = state.agents[a.id], dk = DESK[a.id] || ["A"+a.n, a.role];
+      return '<button type="button" class="desk st-'+st.status+'" data-desk="'+a.id+'" aria-label="'+esc(a.role+" — "+deskLabel(st.status))+'">'+
+        '<span class="d-av" style="background:'+d.color+'">'+esc(dk[0])+'<span class="dot '+st.status+'"></span></span>'+
+        '<span class="d-role">'+esc(dk[1])+'</span>'+
+        '<span class="d-st">'+esc(deskLabel(st.status))+"</span></button>";
+    }).join("");
+    html += '<div class="room room-'+d.id+roomDim(d.id)+'" data-room="'+d.id+'">'+
+      '<div class="room-head" style="background:'+d.color+'"><span>'+esc(state.lang==="ta"?d.ta:d.en)+'</span>'+
+      '<span class="rc">'+c.members.length+" "+esc(t("agentsWord"))+(c.onTask ? " · "+c.done+"/"+c.onTask+" "+esc(t("statusDone")) : "")+"</span></div>"+
+      '<div class="room-body"><div class="desks">'+desks+"</div></div></div>";
+  });
+  var load = DEPTS.map(function(d){
+    var c = deptCounts(d);
+    var pct = c.onTask ? Math.round(c.done/c.onTask*100) : 0;
+    return '<div class="dl-row"><span class="dl-name">'+esc((state.lang==="ta"?d.ta:d.en).replace(" Department","").replace(" பிரிவு",""))+'</span>'+
+      '<span class="dl-bar"><span class="dl-fill" style="display:block;background:'+d.color+";width:"+pct+'%"></span></span>'+
+      '<span class="dl-num">'+(c.onTask ? c.done+"/"+c.onTask+" · "+pct+"%" : "—")+"</span></div>";
+  }).join("");
+  html += '<div class="room room-reception'+roomDim("reception")+'"><div class="room-head" style="background:var(--muted)"><span>'+esc(t("reception"))+'</span></div>'+
+    '<div class="reception-body">'+esc(t("receptionNote"))+'<div class="dept-load">'+load+"</div></div></div>";
+  $("floorMap").innerHTML = html;
+  document.querySelectorAll("[data-desk]").forEach(function(el){
+    el.addEventListener("click", function(){ openSheet(el.getAttribute("data-desk")); });
+  });
+  var filters = [{id:"all",label:t("allDepts"),color:"var(--navy)"}].concat(DEPTS.map(function(d){
+    return { id:d.id, label:(state.lang==="ta"?d.ta:d.en).replace(" Department","").replace(" பிரிவு",""), color:d.color };
+  }));
+  $("floorFilters").innerHTML = filters.map(function(f){
+    return '<button type="button" data-filter="'+f.id+'" aria-pressed="'+(state.floorFilter===f.id)+'">'+
+      '<span class="dot" style="background:'+f.color+'"></span>'+esc(f.label)+"</button>";
+  }).join("");
+  document.querySelectorAll("[data-filter]").forEach(function(b){
+    b.addEventListener("click", function(){ state.floorFilter=b.getAttribute("data-filter"); renderFloor(); });
+  });
+}
+function renderSamples(){
+  $("sampleChips").innerHTML = t("samples").map(function(s,i){
+    return '<button type="button" class="chip" data-sample="'+i+'">'+esc(s)+"</button>";
+  }).join("");
+  document.querySelectorAll("[data-sample]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      $("task").value = t("samples")[Number(btn.getAttribute("data-sample"))];
+      $("task").focus();
+    });
+  });
+}
+function renderBoard(){
+  $("agentBoard").innerHTML = DEPTS.map(function(d){
+    var members = AGENTS.filter(function(a){ return a.dept===d.id; });
+    var cards = members.map(function(a){
+      var st = state.agents[a.id];
+      return '<button type="button" class="agent" data-agent="'+a.id+'" aria-label="'+esc(a.role)+'">'+
+        '<span class="agent-top"><span class="agent-ic" style="color:'+d.color+'"><svg class="ic" viewBox="0 0 24 24">'+ICONS[a.icon]+'</svg></span>'+
+        '<span><span class="num">Agent '+a.n+'</span><h4>'+esc(a.role)+'</h4><span class="duty">'+esc(state.lang==="ta"?a.dutyTa:a.dutyEn)+'</span></span></span>'+
+        '<span class="pill '+st.status+'">'+esc(statusLabel(st.status))+'</span>'+
+        (st.assignment ? '<span class="assign">'+esc(st.assignment)+'</span>' : '')+
+        '<span class="tap">'+esc(t("tapView"))+'</span></button>';
+    }).join("");
+    return '<div class="dept-block"><div class="dept-head"><span class="dept-dot" style="background:'+d.color+'"></span><h3>'+
+      esc(state.lang==="ta"?d.ta:d.en)+'</h3><span>'+members.length+" "+esc(t("agentsWord"))+'</span></div>'+
+      '<div class="agent-grid">'+cards+"</div></div>";
+  }).join("");
+  document.querySelectorAll("[data-agent]").forEach(function(el){
+    el.addEventListener("click", function(){ openSheet(el.getAttribute("data-agent")); });
+  });
+  renderFloor();
+}
+function counts(){
+  var c={working:0,queued:0,done:0,failed:0,stopped:0,standby:0,total:state.selected.length};
+  state.selected.forEach(function(id){ var s=state.agents[id].status; if(c[s]!=null) c[s]++; });
+  return c;
+}
+function renderMain(){
+  var pill = $("mainPill");
+  pill.className = "pill "+mainPillClass(); pill.textContent = mainStatusLabel();
+  var planEl = $("planText");
+  if(state.plan){ planEl.textContent = state.plan; planEl.classList.remove("empty"); }
+  else { planEl.textContent = t("planEmpty"); planEl.classList.add("empty"); }
+  var c = counts();
+  $("stWorking").textContent=c.working; $("stQueued").textContent=c.queued;
+  $("stDone").textContent=c.done; $("stFailed").textContent=c.failed; $("stTotal").textContent=c.total;
+  var finished = c.done + c.failed + c.stopped;
+  var pct = c.total ? Math.round(finished/c.total*100) : 0;
+  $("stPct").textContent = pct+"%";
+  $("progressFill").style.width = pct+"%";
+  $("progressBar").setAttribute("aria-valuenow", pct);
+  $("progressLabel").textContent = c.total
+    ? fill(t("progressOf"),{done:finished,total:c.total,pct:pct})
+    : t("progressNone");
+  $("startBtn").disabled = state.running;
+  $("stopBtn").disabled = !state.running;
+  var hasReport = !!state.report;
+  $("copyBtn").disabled = !hasReport;
+  $("downloadBtn").disabled = !hasReport;
+  var anyOutput = AGENTS.some(function(a){ return !!state.agents[a.id].output; });
+  $("rebuildBtn").disabled = state.running || !anyOutput || !state.task;
+}
+function renderFeed(){
+  var el = $("feedList");
+  if(!state.feed.length){ el.innerHTML = '<li class="empty-note">'+esc(t("feedEmpty"))+"</li>"; return; }
+  el.innerHTML = state.feed.map(function(f){
+    return "<li><time>"+esc(f.time)+"</time><span>"+esc(f.text)+"</span></li>";
+  }).join("");
+  el.scrollTop = el.scrollHeight;
+}
+function addFeed(text){
+  state.feed.push({ time:nowTime(), text:text });
+  renderFeed();
+}
+function mdToHtml(md){
+  var lines = String(md||"").split("\n"), out=[], inList=false, inCode=false, codeBuf=[];
+  function inline(s){
+    return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  }
+  function closeList(){ if(inList){ out.push("</ul>"); inList=false; } }
+  lines.forEach(function(line){
+    if(/^```/.test(line.trim())){
+      if(inCode){ out.push("<pre>"+esc(codeBuf.join("\n"))+"</pre>"); codeBuf=[]; inCode=false; }
+      else { closeList(); inCode=true; }
+      return;
+    }
+    if(inCode){ codeBuf.push(line); return; }
+    var h = line.match(/^(#{1,4})\s+(.*)$/);
+    if(h){ closeList(); var lvl = h[1].length<=2 ? 3 : 4; out.push("<h"+lvl+">"+inline(h[2])+"</h"+lvl+">"); return; }
+    var li = line.match(/^\s*[-*]\s+(.*)$/);
+    if(li){ if(!inList){ out.push("<ul>"); inList=true; } out.push("<li>"+inline(li[1])+"</li>"); return; }
+    closeList();
+    if(line.trim()) out.push("<p>"+inline(line)+"</p>");
+  });
+  closeList();
+  if(inCode) out.push("<pre>"+esc(codeBuf.join("\n"))+"</pre>");
+  return out.join("");
+}
+function renderReport(){
+  var el = $("reportBody");
+  if(!state.report){ el.innerHTML = '<p class="empty-note">'+esc(t("reportEmpty"))+"</p>"; return; }
+  el.innerHTML = mdToHtml(state.report);
+}
+function setStatus(msg, isErr){
+  var el=$("statusLine"); el.textContent=msg||""; el.className="status-line"+(isErr?" err":"");
+}
+
+/* ---------- History ---------- */
+function loadHistory(){
+  try{ var raw=localStorage.getItem(HISTORY_KEY); var arr=raw?JSON.parse(raw):[]; return Array.isArray(arr)?arr:[]; }
+  catch(e){ return []; }
+}
+function saveHistoryEntry(entry){
+  var arr = loadHistory();
+  arr.unshift(entry);
+  if(arr.length>30) arr = arr.slice(0,30);
+  try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); }catch(e){}
+  renderHistory();
+}
+function deleteHistoryEntry(id){
+  var arr = loadHistory().filter(function(x){ return x.id!==id; });
+  try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); }catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  var arr = loadHistory(), el=$("historyList");
+  if(!arr.length){ el.innerHTML='<div class="panel empty-note">'+esc(t("histEmpty"))+"</div>"; return; }
+  el.innerHTML = arr.map(function(h){
+    var d = new Date(h.date);
+    return '<div class="hist-item"><div class="grow"><b>'+esc(h.task)+'</b><span>'+
+      esc(d.toLocaleString())+" · "+esc(h.mode==="full"?t("modeFull"):t("modeSmart"))+" · "+
+      esc(h.agentsDone+"/"+h.agentsTotal+" "+t("agentsWord"))+'</span></div>'+
+      '<button type="button" class="btn ghost small" data-hist-view="'+esc(h.id)+'">'+esc(t("view"))+'</button>'+
+      '<button type="button" class="btn ghost small" data-hist-del="'+esc(h.id)+'">'+esc(t("del"))+"</button></div>";
+  }).join("");
+  el.querySelectorAll("[data-hist-view]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var h = loadHistory().filter(function(x){ return x.id===b.getAttribute("data-hist-view"); })[0];
+      if(!h) return;
+      state.task=h.task; state.mode=h.mode; state.report=h.report; state.plan=h.plan||"";
+      $("task").value=h.task;
+      renderMain(); renderReport();
+      document.getElementById("report").scrollIntoView({behavior:"smooth"});
+    });
+  });
+  el.querySelectorAll("[data-hist-del]").forEach(function(b){
+    b.addEventListener("click", function(){ deleteHistoryEntry(b.getAttribute("data-hist-del")); });
+  });
+}
+
+/* ---------- Agent detail sheet ---------- */
+function openSheet(id){ state.openAgentId=id; fillSheet(id); $("overlay").classList.add("open"); $("sheetClose").focus(); }
+function closeSheet(){ state.openAgentId=null; $("overlay").classList.remove("open"); }
+function fillSheet(id){
+  var a=agentById(id), st=state.agents[id]; if(!a||!st) return;
+  $("sheetTitle").textContent = "Agent "+a.n+" — "+a.role;
+  $("sheetSub").textContent = (state.lang==="ta"?deptById(a.dept).ta:deptById(a.dept).en)+" · "+(state.lang==="ta"?a.dutyTa:a.dutyEn);
+  var pill=$("sheetPill"); pill.className="pill "+st.status; pill.textContent=statusLabel(st.status);
+  var as=$("sheetAssign");
+  as.textContent = st.assignment || t("noAssign");
+  as.classList.toggle("empty", !st.assignment);
+  var out=$("sheetOutput");
+  if(st.output){ out.textContent=st.output; out.classList.remove("empty"); }
+  else if(st.status==="failed"){ out.textContent=t("failedNote"); out.classList.add("empty"); }
+  else { out.textContent=t("noOutput"); out.classList.add("empty"); }
+  $("sheetRetry").style.display = (st.status==="failed" || st.status==="stopped") && !state.running && state.task ? "" : "none";
+  $("sheetCopy").style.display = st.output ? "" : "none";
+}
+
+/* ---------- Run engine ---------- */
+function resetRun(task, mode){
+  state.task=task; state.mode=mode; state.plan=""; state.report=""; state.feed=[];
+  state.selected=[]; state.stopped=false; state.historyId=null;
+  AGENTS.forEach(function(a){ state.agents[a.id]={status:"idle",assignment:"",output:"",startedAt:0,finishedAt:0}; });
+}
+function applyPlan(plan){
+  state.plan = plan.plan || "";
+  state.selected = plan.assignments.map(function(x){ return x.id; });
+  plan.assignments.forEach(function(x){
+    state.agents[x.id].assignment = x.assignment;
+    state.agents[x.id].status = "queued";
+  });
+  AGENTS.forEach(function(a){
+    if(state.selected.indexOf(a.id)<0) state.agents[a.id].status="standby";
+  });
+}
+function runOneAgent(id){
+  var a=agentById(id), st=state.agents[id];
+  st.status="working"; st.startedAt=Date.now();
+  addFeed(fill(t("feedStarted"),{role:a.role}));
+  renderBoard(); renderMain();
+  if(state.openAgentId===id) fillSheet(id);
+  var prompt = agentPrompt(state.task, a, st.assignment || defaultAssignment(a));
+  function attempt(isRetry){
+    var controller = (typeof AbortController!=="undefined") ? new AbortController() : null;
+    state.controllers[id]=controller;
+    return brainCall(prompt, controller)
+      .then(function(text){
+        st.output=text; st.status="done"; st.finishedAt=Date.now();
+        addFeed(fill(t("feedDone"),{role:a.role}));
+      })
+      .catch(function(){
+        if(state.stopped){ st.status="stopped"; st.finishedAt=Date.now(); return null; }
+        if(!isRetry){
+          addFeed(fill(t("feedRetry"),{role:a.role}));
+          return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){
+            if(state.stopped){ st.status="stopped"; st.finishedAt=Date.now(); return null; }
+            return attempt(true);
+          });
+        }
+        st.status="failed"; st.finishedAt=Date.now();
+        addFeed(fill(t("feedFailed"),{role:a.role}));
+        return null;
+      });
+  }
+  return attempt(false)
+    .then(function(){
+      delete state.controllers[id];
+      renderBoard(); renderMain();
+      if(state.openAgentId===id) fillSheet(id);
+    });
+}
+function runQueue(ids){
+  var queue = ids.slice(), active=0;
+  return new Promise(function(resolve){
+    function pump(){
+      if(state.stopped){
+        queue.forEach(function(id){ if(state.agents[id].status==="queued") state.agents[id].status="stopped"; });
+        queue=[];
+        renderBoard(); renderMain();
+      }
+      while(active<MAX_CONCURRENT && queue.length && !state.stopped){
+        var id=queue.shift(); active++;
+        runOneAgent(id).then(function(){ active--; pump(); });
+      }
+      if(active===0 && (queue.length===0 || state.stopped)) resolve();
+    }
+    pump();
+  });
+}
+function collectResults(){
+  return state.selected
+    .filter(function(id){ return state.agents[id].status==="done" && state.agents[id].output; })
+    .map(function(id){ return { agent:agentById(id), assignment:state.agents[id].assignment, output:state.agents[id].output }; });
+}
+function synthesise(){
+  var results = collectResults();
+  var failedRoles = state.selected
+    .filter(function(id){ return state.agents[id].status==="failed"; })
+    .map(function(id){ return agentById(id).role; });
+  if(!results.length){
+    state.report = localReport(state.task, [], failedRoles);
+    return Promise.resolve(false);
+  }
+  state.mainStatus="reviewing"; renderMain();
+  addFeed(t("feedSynthesis"));
+  var controller = (typeof AbortController!=="undefined") ? new AbortController() : null;
+  state.mainController=controller;
+  return brainCall(synthesisPrompt(state.task, state.mode, results), controller)
+    .then(function(text){
+      state.report=text;
+      addFeed(t("feedReport"));
+      return true;
+    })
+    .catch(function(){
+      if(state.stopped) return false;
+      state.report = localReport(state.task, results, failedRoles);
+      addFeed(t("feedReportLocal"));
+      return false;
+    });
+}
+function finishRun(){
+  state.running=false;
+  if(state.stopped){
+    state.mainStatus="stopped";
+    setStatus(t("stoppedMsg"));
+  } else {
+    state.mainStatus="done";
+    setStatus(t("doneMsg"));
+    var c=counts();
+    var entry={ id:"h"+Date.now(), date:Date.now(), task:state.task, mode:state.mode,
+                plan:state.plan, report:state.report, agentsDone:c.done, agentsTotal:c.total };
+    state.historyId=entry.id;
+    saveHistoryEntry(entry);
+  }
+  renderBoard(); renderMain(); renderReport();
+}
+function startWork(){
+  if(state.running) return;
+  var task = $("task").value.trim();
+  if(!task){ setStatus(t("needTask"), true); $("task").focus(); return; }
+  var mode = document.querySelector('input[name="mode"]:checked').value;
+  resetRun(task, mode);
+  state.running=true; state.runStartedAt=Date.now();
+  state.mainStatus="planning";
+  setStatus(t("working"));
+  addFeed(t("feedTask"));
+  addFeed(t("feedPlanning"));
+  renderBoard(); renderMain(); renderReport();
+  document.getElementById("office").scrollIntoView({behavior:"smooth"});
+
+  var controller = (typeof AbortController!=="undefined") ? new AbortController() : null;
+  state.mainController=controller;
+  brainCall(planPrompt(task, mode), controller)
+    .then(function(text){
+      var parsed = parsePlan(text, mode);
+      if(parsed){ applyPlan(parsed); addFeed(fill(t("feedPlanReady"),{n:state.selected.length})); }
+      else { applyPlan(fallbackPlan(task, mode)); addFeed(fill(t("feedPlanFallback"),{n:state.selected.length})); }
+    })
+    .catch(function(){
+      if(state.stopped) return;
+      applyPlan(fallbackPlan(task, mode));
+      addFeed(fill(t("feedPlanFallback"),{n:state.selected.length}));
+    })
+    .then(function(){
+      if(state.stopped){ finishRun(); return null; }
+      var standby = AGENTS.length - state.selected.length;
+      if(standby>0) addFeed(fill(t("feedStandby"),{n:standby}));
+      state.mainStatus="working";
+      renderBoard(); renderMain();
+      return runQueue(state.selected.slice());
+    })
+    .then(function(){
+      if(state.stopped){ finishRun(); return null; }
+      return synthesise();
+    })
+    .then(function(){
+      if(state.running) finishRun();
+    });
+}
+function stopWork(){
+  if(!state.running) return;
+  state.stopped=true;
+  addFeed(t("feedStopped"));
+  if(state.mainController){ try{ state.mainController.abort(); }catch(e){} }
+  Object.keys(state.controllers).forEach(function(id){
+    var c=state.controllers[id]; if(c){ try{ c.abort(); }catch(e){} }
+  });
+  /* queued agents are marked stopped by runQueue pump / here for safety */
+  state.selected.forEach(function(id){
+    if(state.agents[id].status==="queued") state.agents[id].status="stopped";
+  });
+  renderBoard(); renderMain();
+}
+function retryAgent(id){
+  if(state.running || !state.task) return;
+  var a=agentById(id); if(!a) return;
+  if(state.selected.indexOf(id)<0) state.selected.push(id);
+  state.stopped=false; state.running=true; state.mainStatus="working";
+  setStatus(t("working"));
+  addFeed(fill(t("feedRetry"),{role:a.role}));
+  renderMain();
+  runOneAgent(id).then(function(){
+    return synthesise();
+  }).then(function(){
+    finishRun();
+    if(state.openAgentId===id) fillSheet(id);
+  });
+}
+function rebuildReport(){
+  if(state.running || !state.task) return;
+  state.stopped=false; state.running=true;
+  setStatus(t("working")); renderMain();
+  synthesise().then(function(){ finishRun(); });
+}
+
+/* ---------- Copy / download ---------- */
+function copyText(text){
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    var ok=false;
+    try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return fallback(); });
+  }
+  return Promise.resolve(fallback());
+}
+function downloadReport(){
+  if(!state.report) return;
+  var blob = new Blob([state.report], { type:"text/markdown;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="CodeQor-IT-Company-Final-Report.md";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  setStatus(t("downloaded"));
+}
+
+/* ---------- Wiring ---------- */
+function setLang(lang){
+  state.lang=lang;
+  try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
+  renderStatic();
+}
+$("langEn").addEventListener("click", function(){ setLang("en"); });
+$("langTa").addEventListener("click", function(){ setLang("ta"); });
+$("startBtn").addEventListener("click", startWork);
+$("stopBtn").addEventListener("click", stopWork);
+$("copyBtn").addEventListener("click", function(){
+  copyText(state.report).then(function(ok){ setStatus(ok?t("copied"):t("copyFail"), !ok); });
+});
+$("downloadBtn").addEventListener("click", downloadReport);
+$("rebuildBtn").addEventListener("click", rebuildReport);
+$("sheetClose").addEventListener("click", closeSheet);
+$("overlay").addEventListener("click", function(e){ if(e.target===$("overlay")) closeSheet(); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeSheet(); });
+$("sheetRetry").addEventListener("click", function(){ if(state.openAgentId) retryAgent(state.openAgentId); });
+$("sheetCopy").addEventListener("click", function(){
+  if(!state.openAgentId) return;
+  copyText(state.agents[state.openAgentId].output).then(function(ok){ setStatus(ok?t("copied"):t("copyFail"), !ok); });
+});
+document.querySelectorAll('input[name="mode"]').forEach(function(r){
+  r.addEventListener("change", function(){
+    $("modeFullWrap").classList.toggle("sel", document.querySelector('input[name="mode"]:checked').value==="full");
+    $("modeSmartWrap").classList.toggle("sel", document.querySelector('input[name="mode"]:checked').value==="smart");
+  });
+});
+
+renderStatic();
+
+/* Test hooks (used by automated checks; harmless in normal use) */
+window.__CQ = {
+  AGENTS:AGENTS, DEPTS:DEPTS, state:state, MAX_CONCURRENT:MAX_CONCURRENT,
+  parsePlan:parsePlan, fallbackPlan:fallbackPlan, smartFallbackIds:smartFallbackIds,
+  localReport:localReport, mdToHtml:mdToHtml, counts:counts,
+  loadHistory:loadHistory, saveHistoryEntry:saveHistoryEntry, deleteHistoryEntry:deleteHistoryEntry,
+  startWork:startWork, stopWork:stopWork, retryAgent:retryAgent, setLang:setLang, renderFloor:renderFloor, renderBoard:renderBoard, renderMain:renderMain, openSheet:openSheet
+};
+</script>
+</body>
+</html>
